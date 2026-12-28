@@ -1,0 +1,874 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css">
+<title>레퍼런스 영상 찾기 — 현황판</title>
+<style>
+  :root {
+    --ink: #f3f5f8;
+    --ink-soft: #c7ccd4;
+    --muted: #85909e;
+    --line: rgba(255, 255, 255, 0.08);
+    --accent: #ff9f6e;
+    --accent-soft: rgba(255, 159, 110, 0.14);
+    --bg: oklch(0.15 0.015 255);
+    --card: oklch(0.19 0.012 260);
+    --card-2: oklch(0.22 0.014 258);
+  }
+  * { box-sizing: border-box; }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+  }
+  body {
+    margin: 0;
+    padding: 36px 24px 60px;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: Pretendard, -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
+    font-size: 16px;
+    line-height: 1.65;
+    word-break: keep-all;
+    line-break: strict;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+  .wrap { max-width: 1200px; margin: 0 auto; }
+
+  /* 헤더 */
+  .hero {
+    position: relative;
+    margin-bottom: 32px;
+    padding: 32px 36px;
+    border-radius: 18px;
+    background: var(--card);
+    border: 1px solid var(--line);
+    overflow: hidden;
+    isolation: isolate;
+    container-type: inline-size;
+  }
+  .hero::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(64% 56% at 38% 22%, oklch(0.62 0.14 58) 0%, transparent 72%),
+      radial-gradient(52% 70% at 88% 72%, oklch(0.45 0.18 42) 0%, transparent 72%);
+    opacity: 0.28;
+    pointer-events: none;
+  }
+  .hero-inner { position: relative; z-index: 1; }
+  .eyebrow {
+    display: inline-block;
+    margin: 0 0 12px;
+    padding: 5px 14px;
+    border-radius: 999px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    animation: fadeUp 0.55s ease both;
+  }
+  h1 {
+    margin: 0 0 12px;
+    font-size: clamp(1.6rem, 2.8cqw, 2.2rem);
+    line-height: 1.3;
+    letter-spacing: -0.02em;
+    font-weight: 700;
+    animation: fadeUp 0.55s 0.08s ease both;
+  }
+  header p {
+    margin: 0;
+    max-width: 700px;
+    color: var(--muted);
+    font-size: clamp(0.92rem, 1.2cqw, 1rem);
+    animation: fadeUp 0.55s 0.16s ease both;
+  }
+
+  /* 레이아웃 */
+  .layout {
+    display: grid;
+    grid-template-columns: 260px minmax(0, 1fr);
+    gap: 28px;
+    align-items: start;
+  }
+  .nav {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+  .tab {
+    appearance: none;
+    width: 100%;
+    text-align: left;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 16px;
+    border: none;
+    border-radius: 0;
+    background: transparent;
+    color: var(--muted);
+    font: inherit;
+    font-size: 0.95rem;
+    cursor: pointer;
+    position: relative;
+    transition: color 0.25s, background 0.25s;
+  }
+  .tab::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: var(--accent-soft);
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+  .tab:hover { color: var(--ink); }
+  .tab:hover::before { opacity: 1; }
+  .tab[aria-selected="true"] { color: var(--ink); }
+  .tab[aria-selected="true"]::before { opacity: 1; }
+  .tab-num {
+    flex: 0 0 auto;
+    display: inline-grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: oklch(0.7 0.02 255);
+    color: var(--muted);
+    font-size: 0.78rem;
+    font-weight: 700;
+    transition: background 0.2s, color 0.2s, transform 0.2s;
+  }
+  .tab:hover .tab-num { transform: translateY(-1px); }
+  .tab[aria-selected="true"] .tab-num {
+    background: var(--accent);
+    color: #fff;
+  }
+
+  /* 패널 */
+  .panel-item {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 28px 30px 30px;
+    opacity: 0;
+    transform: translateY(8px);
+    transition: opacity 0.38s ease, transform 0.38s ease, box-shadow 0.3s;
+    box-shadow: 0 0 0 1px transparent;
+  }
+  .panel-item[hidden] { display: none; }
+  .panel-item:not([hidden]) { opacity: 1; transform: none; }
+  .panel-item:focus-within { box-shadow: 0 0 0 2px var(--accent-soft); }
+  .panel-item > h2 {
+    margin: 0 0 18px;
+    font-size: 1.1rem;
+    line-height: 1.4;
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    color: var(--ink);
+  }
+  .num {
+    flex: 0 0 auto;
+    display: inline-grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-size: 0.85rem;
+    font-weight: 700;
+  }
+  .accent-line {
+    position: absolute;
+    left: -1px; top: 0; bottom: 0;
+    width: 3px;
+    background: var(--accent);
+    border-radius: 0 3px 3px 0;
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+  .panel-item:focus-within .accent-line { opacity: 1; }
+
+  p { margin: 0 0 10px; }
+  p:last-child { margin-bottom: 0; }
+
+  .task-line {
+    background: var(--card-2);
+    border-radius: 10px;
+    padding: 16px 20px;
+    border: 1px solid var(--line);
+  }
+  .task-line strong { color: var(--accent); font-weight: 600; }
+
+  /* 표 */
+  .table-wrap { overflow-x: auto; margin-top: 6px; border-radius: 10px; }
+  table {
+    width: 100%;
+    min-width: 680px;
+    max-width: 760px;
+    border-collapse: collapse;
+    font-size: 0.92rem;
+    table-layout: fixed;
+  }
+  caption {
+    caption-side: top;
+    text-align: left;
+    color: var(--muted);
+    font-size: 0.86rem;
+    margin-bottom: 10px;
+  }
+  th, td {
+    padding: 12px 16px;
+    text-align: left;
+    vertical-align: top;
+    border-bottom: 1px solid var(--line);
+    background: transparent;
+  }
+  thead th {
+    background: var(--card-2);
+    font-weight: 600;
+    color: var(--ink-soft);
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    border-bottom: 1px solid var(--line);
+    position: relative;
+    padding-right: 14px;
+  }
+  tbody th {
+    font-weight: 600;
+    color: var(--ink-soft);
+    width: 24%;
+  }
+  tbody tr:last-child th,
+  tbody tr:last-child td { border-bottom: none; }
+  tbody tr:hover td { background: rgba(255, 255, 255, 0.02); }
+  .val { text-align: left; white-space: nowrap; color: var(--ink); font-variant-numeric: tabular-nums; }
+  .score { display: flex; flex-direction: column; gap: 4px; padding: 2px 0; }
+
+  .score-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 8px;
+    border-radius: 5px;
+    background: rgba(255, 159, 110, 0.1);
+    border: 1px solid rgba(255, 159, 110, 0.2);
+    color: var(--ink);
+    font-size: 0.78rem;
+    font-weight: 500;
+    white-space: nowrap;
+    cursor: default;
+    transition: background 0.15s, border-color 0.15s, transform 0.1s;
+  }
+  .score-item:hover {
+    background: rgba(255, 159, 110, 0.18);
+    border-color: rgba(255, 159, 110, 0.4);
+    transform: translateX(-1px);
+  }
+  .score-item .score-label {
+    color: var(--muted);
+    font-weight: 400;
+    font-size: 0.72rem;
+    letter-spacing: 0.01em;
+  }
+  .score-item .score-value {
+    color: var(--ink);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* 열 너비 드래그 핸들 */
+  .th-drag {
+    position: absolute;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    width: 10px;
+    margin: 0;
+    background: rgba(255, 159, 110, 0.08);
+    border: 1px solid rgba(255, 159, 110, 0.2);
+    border-left: none;
+    cursor: col-resize;
+    border-radius: 0 4px 4px 0;
+    transition: background 0.15s, border-color 0.15s;
+  }
+  .th-drag::before {
+    content: "";
+    position: absolute;
+    right: 2px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 2px;
+    height: 36px;
+    background: rgba(255, 159, 110, 0.3);
+    border-radius: 1px;
+    transition: background 0.15s, height 0.15s, right 0.15s;
+  }
+  .th-drag:hover {
+    background: rgba(255, 159, 110, 0.18);
+    border-color: rgba(255, 159, 110, 0.5);
+  }
+  .th-drag:hover::before {
+    background: var(--accent);
+    height: 48px;
+    right: 1px;
+  }
+  .th-drag.dragging {
+    background: rgba(255, 159, 110, 0.25);
+    border-color: var(--accent);
+  }
+  .th-drag.dragging::before {
+    background: var(--accent);
+    height: 54px;
+    right: 0;
+  }
+
+  /* 드래그 중 뜨는 너비 표시 */
+  .col-drag-indicator {
+    position: fixed;
+    pointer-events: none;
+    z-index: 50;
+    background: var(--card);
+    color: var(--ink);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: 4px 8px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    white-space: nowrap;
+    opacity: 0;
+    transform: translate(-50%, -130%);
+    transition: opacity 0.1s;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  }
+  .col-drag-indicator.active {
+    opacity: 1;
+  }
+
+  .status {
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    white-space: nowrap;
+    letter-spacing: 0.01em;
+    transition: transform 0.2s, background 0.2s, color 0.2s;
+  }
+  .status:hover { transform: translateY(-1px); }
+  .status.done  { background: oklch(0.62 0.13 140); color: oklch(0.95 0.01 140); }
+  .status.planned { background: oklch(0.6 0.02 255); color: var(--ink-soft); }
+  .status.na    { background: oklch(0.58 0.13 55);  color: oklch(0.95 0.01 55);  }
+  .status.live  { background: oklch(0.65 0.13 38); color: #fff; }
+
+  /* 로드맵 표 */
+  .roads tbody th { width: auto; }
+
+  /* 오늘 한 일 */
+  .digest {
+    margin-top: 20px;
+    padding: 14px 18px;
+    border-radius: 10px;
+    background: var(--card-2);
+    border: 1px solid var(--line);
+    font-size: 0.92rem;
+    color: var(--ink-soft);
+  }
+  .digest::before {
+    content: "← 오늘";
+    display: inline-block;
+    margin-right: 10px;
+    padding: 3px 10px;
+    border-radius: 6px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-weight: 600;
+    font-size: 0.78rem;
+    letter-spacing: 0.05em;
+  }
+
+  /* 막힌 것 · 도움 */
+  .grid-two { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .card {
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 18px 20px;
+    background: var(--card-2);
+    transition: box-shadow 0.25s, transform 0.25s;
+  }
+  .card:hover { box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25); transform: translateY(-2px); }
+  .card h3 {
+    margin: 0 0 12px;
+    font-size: 0.95rem;
+    line-height: 1.4;
+    color: var(--accent);
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+  ul { margin: 0; padding-left: 1.15em; }
+  li { margin: 5px 0; color: var(--ink-soft); }
+  li::marker { color: var(--accent); }
+
+  /* 링크 */
+  .links { list-style: none; padding: 0; margin: 0; display: grid; gap: 0; }
+  .links li {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    border-bottom: 1px solid var(--line);
+    padding: 16px 0;
+    transition: background 0.2s, padding-left 0.2s;
+  }
+  .links li:last-child { border-bottom: none; }
+  .links li:hover { background: rgba(255, 255, 255, 0.02); padding-left: 8px; border-radius: 8px; }
+  .link-name { font-weight: 600; color: var(--ink); }
+  .link-name a {
+    color: var(--accent);
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    transition: gap 0.2s, color 0.2s;
+  }
+  .link-name a::before {
+    content: "";
+    width: 0; height: 0;
+    border-left: 6px solid currentColor;
+    border-top: 4px solid transparent;
+    border-bottom: 4px solid transparent;
+    transition: transform 0.2s;
+  }
+  .link-name a:hover { gap: 14px; }
+  .link-name a:hover::before { transform: translateX(2px); }
+  .link-desc { color: var(--muted); font-size: 0.9rem; text-align: right; }
+
+  .links-extra {
+    margin-top: 14px;
+    padding: 4px 0 4px 16px;
+    border-left: 2px solid var(--accent);
+    font-size: 0.82rem;
+    color: var(--muted);
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .links-extra a {
+    color: var(--ink-soft);
+    text-decoration: none;
+    transition: color 0.2s, padding-left 0.2s;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .links-extra a:hover { color: var(--accent); padding-left: 6px; }
+
+  .note { color: var(--muted); font-size: 0.82rem; margin-top: 14px; }
+
+  footer {
+    margin-top: 36px;
+    color: var(--muted);
+    font-size: 0.84rem;
+    text-align: center;
+    padding: 6px 0 0;
+  }
+
+  /* 빛 줄기 심 */
+  .glimmer {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0;
+    transition: opacity 0.4s;
+  }
+  .glimmer.active { opacity: 1; }
+  .glimmer-spot {
+    position: absolute;
+    width: 50vmax;
+    height: 50vmax;
+    border-radius: 50%;
+    background: radial-gradient(circle at center, oklch(0.7 0.14 58) 0%, transparent 70%);
+    opacity: 0.12;
+    transform: translate(-50%, -50%);
+    transition: left 0.15s ease-out, top 0.15s ease-out;
+  }
+
+  /* 애니메이션 */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(10px); }
+    to   { opacity: 1; transform: none; }
+  }
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50%      { transform: translateY(-5px); }
+  }
+  .hero { animation: float 5s ease-in-out infinite; }
+  @media (prefers-reduced-motion: reduce) { .hero { animation: none; } }
+
+  @media (max-width: 900px) {
+    .layout { grid-template-columns: 1fr; gap: 18px; }
+    .nav { flex-direction: row; overflow-x: auto; padding-bottom: 6px; gap: 2px; }
+    .tab { width: auto; white-space: nowrap; padding: 10px 14px; }
+    .panel-item { padding: 22px 18px 24px; }
+    .grid-two { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 600px) {
+    body { padding: 20px 14px 44px; }
+    h1 { font-size: 1.5rem; }
+    .hero { padding: 22px 18px; }
+    table { min-width: 600px; }
+    .links li { flex-direction: column; align-items: flex-start; gap: 4px; }
+    .link-desc { text-align: left; }
+    .links-extra { padding-left: 12px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <!-- 헤더 카드 -->
+  <header class="hero">
+    <div class="hero-inner">
+      <p class="eyebrow">이번 주 현황판</p>
+      <h1>레퍼런스 영상 찾기</h1>
+      <p>장면 설명 한 줄로 그 장면에 맞는 레퍼런스 카드 최대 3장을 결과 화면 하나에 보여 주는 이번 주 기능입니다.</p>
+    </div>
+  </header>
+
+  <div class="layout">
+    <!-- 탭 내비게이션 -->
+    <nav class="nav" aria-label="현황판 항목">
+      <button type="button" role="tab" id="tab-1" aria-controls="panel-1" aria-selected="true" class="tab">
+        <span class="tab-num" aria-hidden="true">1</span>과제 한 줄
+      </button>
+      <button type="button" role="tab" id="tab-2" aria-controls="panel-2" aria-selected="false" class="tab">
+        <span class="tab-num" aria-hidden="true">2</span>지금과 목표
+      </button>
+      <button type="button" role="tab" id="tab-3" aria-controls="panel-3" aria-selected="false" class="tab">
+        <span class="tab-num" aria-hidden="true">3</span>로드맵
+      </button>
+      <button type="button" role="tab" id="tab-4" aria-controls="panel-4" aria-selected="false" class="tab">
+        <span class="tab-num" aria-hidden="true">4</span>막힌 것과 도움이 필요한 것
+      </button>
+      <button type="button" role="tab" id="tab-5" aria-controls="panel-5" aria-selected="false" class="tab">
+        <span class="tab-num" aria-hidden="true">5</span>결과물 링크
+      </button>
+    </nav>
+
+    <!-- 패널 -->
+    <div class="panels">
+
+      <!-- 1 · 과제 한 줄 -->
+      <section class="panel-item" id="panel-1" role="tabpanel" aria-labelledby="tab-1" tabindex="0">
+        <span class="accent-line" aria-hidden="true"></span>
+        <h2><span class="num">1</span>과제 한 줄</h2>
+        <p class="task-line"><strong>과제</strong> 장면 설명 한 줄로 레퍼런스 카드 최대 3장을 보여 주는 이번 주 기능 · <strong>담당자</strong> 문서 담당</p>
+      </section>
+
+      <!-- 2 · 지금과 목표 -->
+      <section class="panel-item" id="panel-2" role="tabpanel" aria-labelledby="tab-2" tabindex="0" hidden>
+        <span class="accent-line" aria-hidden="true"></span>
+        <h2><span class="num">2</span>지금과 목표</h2>
+        <div class="table-wrap">
+          <table>
+            <caption>지표마다 지금 값과 목표 값, 재는 방법, 점수를 적었습니다.</caption>
+            <thead>
+              <tr>
+                <th scope="col" style="width: 110px">지표<div class="th-drag" data-col="0"></div></th>
+                <th scope="col" style="width: 80px">지금 값<div class="th-drag" data-col="1"></div></th>
+                <th scope="col" style="width: 80px">목표 값<div class="th-drag" data-col="2"></div></th>
+                <th scope="col" style="width: auto">재는 방법<div class="th-drag" data-col="3"></div></th>
+                <th scope="col" style="width: 140px">점수<div class="th-drag" data-col="4"></div></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">검색 1건 소요 시간</th>
+                <td class="val">5분 이상</td>
+                <td class="val">2분 이내</td>
+                <td>같은 가상 샘플로 검색해 걸리는 시간을 잽니다.</td>
+                <td class="score"><span class="status na">아직</span></td>
+              </tr>
+              <tr>
+                <th scope="row">검색어-결과 카드 적합성 (10점 만점)</th>
+                <td class="val">4~6점</td>
+                <td class="val">10점 만점</td>
+                <td>검색어와 키워드 인덱스가 일치하는 결과값을 얻었는지 확인합니다.</td>
+                <td class="score">
+                  <span class="score-item"><span class="score-label">1차</span> <span class="score-value">8/10</span></span>
+                  <span class="score-item"><span class="score-label">2차</span> <span class="score-value">7/10</span></span>
+                  <span class="score-item"><span class="score-label">30건 시험 1차</span> <span class="score-value">23/30</span></span>
+                  <span class="score-item"><span class="score-label">30건 시험 2차</span> <span class="score-value">21/30</span></span>
+                </td>
+              </tr>
+              <tr>
+                <th scope="row">카드 출처·링크 일치</th>
+                <td class="val">3장 모두 일치</td>
+                <td class="val">출처·링크가 일치</td>
+                <td>카드 3장의 출처·링크를 한 사람이 확인합니다.</td>
+                <td class="score"><span class="status na">아직</span></td>
+              </tr>
+              <tr>
+                <th scope="row">검색 대상 확인 상태</th>
+                <td class="val">3건</td>
+                <td class="val">확인 끝낸 3건</td>
+                <td>아카이브 6건 가운데 확인을 끝낸 건이 3건인지 확인합니다.</td>
+                <td class="score"><span class="status na">아직</span></td>
+              </tr>
+              <tr>
+                <th scope="row">링크 열림·사용 조건 확인</th>
+                <td class="val">3건</td>
+                <td class="val">확인된 자료만 카드 표시</td>
+                <td>카드에 넣은 링크가 실제로 열리고 사용 조건이 확인됐는지 확인합니다.</td>
+                <td class="score"><span class="status na">아직</span></td>
+              </tr>
+              <tr>
+                <th scope="row">미확인 자료 처리</th>
+                <td class="val">미확인 3건 제외</td>
+                <td class="val">제외 또는 '확인 필요' 표시</td>
+                <td>확인이 안 된 자료가 카드에서 빠지거나 '확인 필요'로 표시되는지 확인합니다.</td>
+                <td class="score"><span class="status na">아직</span></td>
+              </tr>
+              <tr>
+                <th scope="row">같은 레퍼런스 재탐색 시간</th>
+                <td class="val">10분</td>
+                <td class="val">절반으로 감소</td>
+                <td>실제 업무에서 같은 레퍼런스를 다시 찾는 시간을 비교해 확인합니다.</td>
+                <td class="score"><span class="status na">아직</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 3 · 로드맵 -->
+      <section class="panel-item" id="panel-3" role="tabpanel" aria-labelledby="tab-3" tabindex="0" hidden>
+        <span class="accent-line" aria-hidden="true"></span>
+        <h2><span class="num">3</span>로드맵</h2>
+        <p>Day 2부터 Day 6까지의 계획입니다.</p>
+        <div class="table-wrap roads">
+          <table>
+            <caption>각 날의 목표와 확인할 것, 상태입니다.</caption>
+            <thead>
+              <tr>
+                <th scope="col">목표</th>
+                <th scope="col">확인할 것</th>
+                <th scope="col">상태</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">Day 2 · 주제와 에이전트 팀 정하기</th>
+                <td>과제 범위와 각 에이전트의 역할</td>
+                <td class="score"><span class="status done">완료</span></td>
+              </tr>
+              <tr>
+                <th scope="row">Day 3 · 검수 단위로 나눠 맡기기</th>
+                <td>검수 단위와 담당 역할, 레퍼런스 후보</td>
+                <td class="score"><span class="status done">완료</span></td>
+              </tr>
+              <tr>
+                <th scope="row">Day 4 · 채점하고 고치기</th>
+                <td>건별 평가 결과와 고칠 점</td>
+                <td class="score"><span class="status done">완료</span></td>
+              </tr>
+              <tr>
+                <th scope="row">Day 5 · GitHub에 올리고 발표 준비</th>
+                <td>GitHub 공개와 발표 자료</td>
+                <td class="score"><span class="status done">완료</span></td>
+              </tr>
+              <tr>
+                <th scope="row">Day 6 · 발표</th>
+                <td>발표와 다음 단계 정리</td>
+                <td class="score"><span class="status planned">예정</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="digest">시험을 30건으로 늘려 채점하고, 발표 화면 두 장을 만들어 GitHub에 올렸다.</p>
+      </section>
+
+      <!-- 4 · 막힌 것 / 도움 -->
+      <section class="panel-item" id="panel-4" role="tabpanel" aria-labelledby="tab-4" tabindex="0" hidden>
+        <span class="accent-line" aria-hidden="true"></span>
+        <h2><span class="num">4</span>막힌 것과 도움이 필요한 것</h2>
+        <div class="grid-two">
+          <div class="card">
+            <h3>막힌 것</h3>
+            <ul>
+              <li>확인이 끝나지 않은 영상을 빼라는 규칙을 AI가 놓친다.</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>도움이 필요한 것</h3>
+            <ul>
+              <li>AI가 스킬에 적힌 규칙을 빠뜨리지 않고 따르게 하려면 어떻게 적어야 하는지</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5 · 결과물 링크 -->
+      <section class="panel-item" id="panel-5" role="tabpanel" aria-labelledby="tab-5" tabindex="0" hidden>
+        <span class="accent-line" aria-hidden="true"></span>
+        <h2><span class="num">5</span>결과물 링크</h2>
+        <ul class="links">
+          <li>
+            <span class="link-name"><a href="topic.html">topic.html</a></span>
+            <span class="link-desc">주제 페이지 — 레퍼런스 영상 찾기</span>
+          </li>
+          <li>
+            <span class="link-name"><a href="app/index.html">app/index.html</a></span>
+            <span class="link-desc">결과 화면 — 레퍼런스 영상 찾기</span>
+          </li>
+          <li>
+            <span class="link-name"><a href="agents-plan.md">agents-plan.md</a></span>
+            <span class="link-desc">에이전트 계획표</span>
+          </li>
+          <li>
+            <span class="link-name"><a href="index.html">index.html</a></span>
+            <span class="link-desc">이 현황판</span>
+          </li>
+        </ul>
+        <p class="note">이 폴더에 있는 파일입니다.</p>
+        <div class="links-extra">
+          <a href="https://github.com/JoannShin/my-agent">저장소 — https://github.com/JoannShin/my-agent</a>
+          <a href="https://joannshin.github.io/my-agent/">공개 주소 — https://joannshin.github.io/my-agent/</a>
+          <a href="https://joannshin.github.io/my-agent/app/">결과 화면 — https://joannshin.github.io/my-agent/app/</a>
+        </div>
+      </section>
+
+    </div>
+  </div>
+
+  <footer>외부 라이브러리 없이 만든 한 개의 HTML 파일입니다.</footer>
+</div>
+
+<!-- 포인터 근처를 따라다니는 빛 줄기 심 -->
+<div class="glimmer" aria-hidden="true" id="glimmer">
+  <div class="glimmer-spot" id="glimmerSpot"></div>
+</div>
+
+<script>
+  (function () {
+    // 탭
+    var tabs = Array.prototype.slice.call(document.querySelectorAll('[role="tab"]'));
+    var panels = Array.prototype.slice.call(document.querySelectorAll('[role="tabpanel"]'));
+
+    function selectTab(index, focus) {
+      tabs.forEach(function (tab, i) {
+        var selected = i === index;
+        tab.setAttribute('aria-selected', selected ? 'true' : 'false');
+        tab.tabIndex = selected ? 0 : -1;
+        panels[i].hidden = !selected;
+      });
+      if (focus && tabs[index]) tabs[index].focus();
+    }
+
+    tabs.forEach(function (tab, i) {
+      tab.addEventListener('click', function () { selectTab(i); });
+      tab.addEventListener('keydown', function (event) {
+        if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
+          event.preventDefault();
+          var dir = event.key === 'ArrowRight' ? 1 : -1;
+          selectTab((i + dir + tabs.length) % tabs.length, true);
+        }
+      });
+    });
+
+    selectTab(0);
+
+    // 포인터 근처를 따라다니는 빛 심
+    var glimmer = document.getElementById('glimmer');
+    var spot = document.getElementById('glimmerSpot');
+    var active = false;
+    var prefReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    function onMove(e) {
+      if (prefReduced) return;
+      active = true;
+      glimmer.classList.add('active');
+      var x = e.clientX;
+      var y = e.clientY;
+      spot.style.left = x + 'px';
+      spot.style.top  = y + 'px';
+    }
+    function onLeave() {
+      if (prefReduced) return;
+      glimmer.classList.remove('active');
+      active = false;
+    }
+
+    document.addEventListener('pointermove', onMove);
+    document.addEventListener('pointerleave', onLeave);
+
+    // 열 너비 마우스 드래그
+    var colDrags = Array.prototype.slice.call(document.querySelectorAll('.th-drag'));
+    var cols = Array.prototype.slice.call(document.querySelectorAll('#panel-2 table thead tr th'));
+    var dragIndicator = document.createElement('div');
+    dragIndicator.className = 'col-drag-indicator';
+    dragIndicator.textContent = '0px';
+    document.body.appendChild(dragIndicator);
+
+    colDrags.forEach(function (handle) {
+      handle.addEventListener('pointerdown', function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        var colIndex = parseInt(handle.getAttribute('data-col'), 10);
+        var col = cols[colIndex];
+        if (!col) return;
+        handle.classList.add('dragging');
+        col.classList.add('dragging');
+        startX = e.clientX;
+        var startW = col.getBoundingClientRect().width;
+        col.setAttribute('data-drag-w', String(startW));
+        dragIndicator.classList.add('active');
+        document.body.style.cursor = 'col-resize';
+        document.body.style.userSelect = 'none';
+      });
+    });
+
+    function onColDrag(e) {
+      var dragging = document.querySelector('.th-drag.dragging');
+      if (!dragging) return;
+      var colIndex = parseInt(dragging.getAttribute('data-col'), 10);
+      var col = cols[colIndex];
+      if (!col) return;
+      var startW = parseFloat(col.getAttribute('data-drag-w') || String(col.getBoundingClientRect().width));
+      var dx = e.clientX - startX;
+      var newW = Math.max(60, Math.round(startW + dx));
+      col.style.width = newW + 'px';
+      dragIndicator.style.left = e.clientX + 'px';
+      dragIndicator.style.top  = e.clientY + 'px';
+      dragIndicator.textContent = newW + 'px';
+    }
+
+    function onColDragEnd() {
+      var dragging = document.querySelector('.th-drag.dragging');
+      if (!dragging) return;
+      var colIndex = parseInt(dragging.getAttribute('data-col'), 10);
+      var col = cols[colIndex];
+      dragging.classList.remove('dragging');
+      if (col) col.classList.remove('dragging');
+      if (col) col.removeAttribute('data-drag-w');
+      dragIndicator.classList.remove('active');
+      document.body.style.cursor = '';
+      document.body.style.userSelect = '';
+    }
+
+    var startX = 0;
+    document.addEventListener('pointermove', onColDrag);
+    document.addEventListener('pointerup', onColDragEnd);
+    document.addEventListener('pointercancel', onColDragEnd);
+  })();
+</script>
+</body>
+</html>

@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>레퍼런스 영상 찾기 — 주제 페이지</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css">
+<style>
+  :root {
+    --ink: #1b1f24;
+    --muted: #5b6470;
+    --line: #dfe3e8;
+    --accent: #2c5f8a;
+    --bg: #fbfcfd;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 32px 20px 56px;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: Pretendard, -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
+    font-size: 16px;
+    line-height: 1.65;
+    word-break: keep-all;
+    line-break: strict;
+  }
+  main { max-width: 860px; margin: 0 auto; }
+  h1 {
+    font-size: 1.5rem;
+    line-height: 1.4;
+    margin: 0 0 12px;
+    letter-spacing: -0.01em;
+  }
+  .lead {
+    margin: 0;
+    padding: 14px 16px;
+    background: #f2f4f7;
+    border-left: 4px solid var(--accent);
+    border-radius: 4px;
+  }
+  p.summary { margin: 0 0 16px; }
+  ol.keyfigures {
+    margin: 0 0 28px;
+    padding: 14px 16px 14px 2.2em;
+    background: #f2f4f7;
+    border: 1px solid var(--line);
+    border-radius: 4px;
+  }
+  ol.keyfigures li { margin: 4px 0; }
+  ol.keyfigures li::marker {
+    color: var(--accent);
+    font-weight: 400;
+  }
+  h2 {
+    font-size: 1.12rem;
+    margin: 30px 0 10px;
+    padding-top: 18px;
+    border-top: 1px solid var(--line);
+  }
+  h2:first-of-type { border-top: 0; padding-top: 0; }
+  ul { margin: 0; padding-left: 1.15em; }
+  li { margin: 4px 0; }
+  .muted { color: var(--muted); }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 8px;
+    font-size: 0.95rem;
+  }
+  caption {
+    caption-side: top;
+    text-align: left;
+    color: var(--muted);
+    font-size: 0.88rem;
+    margin-bottom: 6px;
+  }
+  th, td {
+    border: 1px solid var(--line);
+    padding: 9px 11px;
+    text-align: left;
+    vertical-align: top;
+  }
+  thead th { background: #f2f4f7; }
+  tbody th {
+    width: 26%;
+    font-weight: 600;
+    background: #fafbfc;
+  }
+  td.na, .na { color: #8a939e; }
+  @media (max-width: 600px) {
+    body { padding: 22px 14px 40px; }
+    table { font-size: 0.9rem; }
+    th, td { padding: 8px; }
+    tbody th { width: 40%; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <h1>레퍼런스 영상 찾기 (이번 주 좁은 범위)</h1>
+
+  <p class="summary">장면 설명 한 줄과 검색어 한 건으로 그 장면에 맞는 레퍼런스 카드 최대 3장을 결과 화면 하나에 보여 주는 이번 주 기능입니다.</p>
+
+  <ol class="keyfigures">
+    <li>결과 화면에 나오는 레퍼런스 카드 최대 <strong>3장</strong></li>
+    <li>검색 1건 목표 시간 <strong>2분 이내</strong></li>
+    <li>아카이브 <strong>6건</strong> 중 확인 끝낸 <strong>3건</strong></li>
+  </ol>
+
+  <h2>1. 사용자</h2>
+  <ul>
+    <li>광고기획자 신채현 한 명이 이번 주 사용자입니다.</li>
+    <li>지금은 본인만 쓰고, 나중엔 회사 단위 아카이빙 센터, 그다음엔 현업자끼리 공유하는 커뮤니티 순서로 넓힙니다.</li>
+  </ul>
+
+  <h2>2. 목적</h2>
+  <ul>
+    <li>같은 레퍼런스를 다시 찾는 수고를 줄이고, 장면 설명에 맞는 레퍼런스를 빨리 찾는 것이 목적입니다.</li>
+    <li>AI가 맡는 일은 장면 설명을 기준으로 관련 자료를 찾아 카드 3장까지로 정리하는 것까지입니다.</li>
+    <li>검색 1건 2분 이내를 목표로 하고, 실제 업무에서는 같은 레퍼런스를 다시 찾는 시간이 절반으로 줄었는지 확인합니다.</li>
+  </ul>
+
+  <h2>3. 입력</h2>
+  <ul>
+    <li>결과 화면 위 입력칸에 장면 설명 한 줄을 넣습니다. 예: "비 오는 골목, 네온 반사" (가상 자료).</li>
+    <li>검색어는 한 번에 한 건만 넣고, 여러 개를 한 번에 넣지 않습니다. 여러 검색어 동시 입력은 다음 확장으로 미룹니다.</li>
+    <li>레퍼런스 자료는 사용자가 직접 올리는 입력이 아니라, 이 설명에서 찾을 대상으로 둔 작은 가상 아카이브(CSV 한 파일, 6건)입니다.</li>
+  </ul>
+
+  <h2>4. 출력</h2>
+  <ul>
+    <li>검색 대상은 아카이브 6건 전체가 아니라 확인을 끝낸 3건입니다.</li>
+    <li>결과 화면 하나에는 그 3건 가운데 실제 링크가 열리고 사용 조건이 확인된 자료만 레퍼런스 카드로 보여 줍니다.</li>
+    <li>확인이 안 된 자료는 카드에서 빼거나 '확인 필요'로 표시합니다.</li>
+    <li>카드에는 제목, 출처·크리에이터, 링크, 길이, 태그, 메모, 그리고 "왜 이 장면이 맞는지" 한 줄이 들어갑니다.</li>
+    <li>검색 대상 3건 밖의 목록이나 전체 후보는 이번 주 화면에서 보여 주지 않습니다. 필요하면 다음 단계에서 펼칩니다.</li>
+    <li>내려받기나 폴더 저장은 이번 주 결과에 포함하지 않고, 필요하면 링크 복사만 제공합니다.</li>
+  </ul>
+
+  <h2>5. 제약조건</h2>
+  <ul>
+    <li>AI는 장면 설명과 레퍼런스를 비교해 카드 3장까지 만드는 데만 씁니다. 다운로드, 편집, 자동 업로드, 자동 아카이빙은 하지 않습니다.</li>
+    <li>공개되었거나 사용 조건이 확인된 자료만 다루고, 개인정보나 유료 콘텐츠는 이번 주 범위에서 넣지 않습니다.</li>
+    <li>원본과 출처·링크는 카드에 남기고, 사람이 확인하기 전에는 다운로드하거나 재배포하지 않습니다.</li>
+    <li>레퍼런스 아카이브는 이번 주에 작은 가상 CSV 기준(6건)으로 다루고, 실제 저장 형식과 접근 방식은 다음 단계에서 확인합니다.</li>
+    <li>시간 목표는 검색 1건 2분 이내이고, 비용 상한은 이번 주 프로토타입에서는 따로 두지 않습니다.</li>
+  </ul>
+
+  <h2>6. 성공 기준</h2>
+  <table>
+    <caption>지표마다 지금 값과 목표 값, 재는 방법을 적었습니다. 지금 값은 draft.md에 현재 수치가 없어 '아직'으로 두었습니다. 방법 3에 맞춰 검색 대상 3건과 링크·사용 조건 확인 여부를 지표로 넣었습니다.</caption>
+    <thead>
+      <tr>
+        <th scope="col">지표</th>
+        <th scope="col">지금 값</th>
+        <th scope="col">목표 값</th>
+        <th scope="col">재는 방법</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <th scope="row">검색 1건 소요 시간</th>
+        <td>5분 이상</td>
+        <td>2분 이내</td>
+        <td>같은 가상 샘플로 검색해 걸리는 시간을 잽니다.</td>
+      </tr>
+      <tr>
+        <th scope="row">검색어-결과 카드 적합성 (10점 만점)</th>
+        <td>4~6점</td>
+        <td>10점 만점</td>
+        <td>검색어와 키워드 인덱스가 일치하는 결과값을 얻었는지 확인합니다.</td>
+      </tr>
+      <tr>
+        <th scope="row">카드 출처·링크 일치</th>
+        <td>3장 모두 일치</td>
+        <td>출처·링크가 일치</td>
+        <td>카드 3장의 출처·링크를 한 사람이 확인합니다.</td>
+      </tr>
+      <tr>
+        <th scope="row">검색 대상 확인 상태</th>
+        <td>3건</td>
+        <td>확인 끝낸 3건</td>
+        <td>아카이브 6건 가운데 확인을 끝낸 건이 3건인지 확인합니다.</td>
+      </tr>
+      <tr>
+        <th scope="row">링크 열림·사용 조건 확인</th>
+        <td>3건</td>
+        <td>확인된 자료만 카드 표시</td>
+        <td>카드에 넣은 링크가 실제로 열리고 사용 조건이 확인됐는지 확인합니다.</td>
+      </tr>
+      <tr>
+        <th scope="row">미확인 자료 처리</th>
+        <td>미확인 3건 제외</td>
+        <td>제외 또는 '확인 필요' 표시</td>
+        <td>확인이 안 된 자료가 카드에서 빠지거나 '확인 필요'로 표시되는지 확인합니다.</td>
+      </tr>
+      <tr>
+        <th scope="row">같은 레퍼런스 재탐색 시간</th>
+        <td>10분</td>
+        <td>절반으로 감소</td>
+        <td>실제 업무에서 같은 레퍼런스를 다시 찾는 시간을 비교해 확인합니다.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2>7. 제외 범위</h2>
+  <ul>
+    <li>이번 주에는 영상 기획·제작, 편집·색보정, 내려받기·폴더 아카이빙, 여러 사람 협업, 약관·저작권 확정을 제외합니다.</li>
+    <li>아카이브 6건 가운데 확인이 끝나지 않은 3건은 이번 주 검색 대상에서 제외합니다.</li>
+    <li>링크가 실제로 열리지 않거나 사용 조건이 확인되지 않은 자료는 카드에 넣지 않고, 남겨야 할 경우에는 '확인 필요'로만 표시합니다.</li>
+    <li>개인정보와 유료 콘텐츠도 이번 주 범위에서 제외합니다.</li>
+    <li>범위를 넓힐 항목은 '아직'으로 두고 다음 단계로 미룹니다.</li>
+  </ul>
+
+  <h2>별첨</h2>
+  <p class="lead">장면 설명 한 줄(예: "비 오는 골목, 네온 반사")과 검색어 한 건을 넣으면 그 장면에 맞는 레퍼런스 카드 최대 3장이 결과 화면 하나에 나옵니다.</p>
+</main>
+</body>
+</html>

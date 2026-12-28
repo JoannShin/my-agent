@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>레퍼런스 영상 찾기</title>
+<style>
+  :root {
+    --ink: #ffffff;
+    --muted: #b3b3b3;
+    --line: #333333;
+    --accent: #e50914;
+    --accent-strong: #f6121f;
+    --bg: #000000;
+    --card: #141414;
+    --soft: #1f1f1f;
+    --focus: rgba(229, 9, 20, 0.25);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 28px 24px 64px;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
+    font-size: 16px;
+    line-height: 1.65;
+    word-break: keep-all;
+  }
+  main { max-width: 1120px; margin: 0 auto; }
+  .nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 4px 0 22px;
+    border-bottom: 1px solid var(--line);
+  }
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--ink);
+    font-size: 1.05rem;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+  }
+  .brand-mark {
+    position: relative;
+    display: inline-block;
+    width: 20px;
+    height: 20px;
+    background: var(--accent);
+  }
+  .brand-mark::after {
+    content: "";
+    position: absolute;
+    top: 4px;
+    left: 7px;
+    border-top: 6px solid transparent;
+    border-bottom: 6px solid transparent;
+    border-left: 9px solid #fff;
+  }
+  .nav-note { color: var(--muted); font-size: 0.9rem; }
+  .eyebrow {
+    margin: 24px 0 6px;
+    color: var(--accent);
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+  }
+  h1 { font-size: 2rem; line-height: 1.3; margin: 0 0 14px; letter-spacing: -0.02em; }
+  .lead {
+    margin: 0 0 26px;
+    padding: 16px 18px;
+    background: var(--card);
+    border-left: 4px solid var(--accent);
+    border-radius: 6px;
+    color: var(--ink);
+  }
+  .search {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 22px;
+    margin: 0 0 28px;
+    box-shadow: 0 14px 34px rgba(0, 0, 0, 0.45);
+  }
+  .search h2 {
+    margin: 0 0 14px;
+    font-size: 1.2rem;
+  }
+  .search h2::after {
+    content: "";
+    display: block;
+    width: 34px;
+    height: 3px;
+    margin-top: 8px;
+    background: var(--accent);
+  }
+  label { display: block; color: var(--ink); font-weight: 600; margin: 0 0 8px; }
+  input[type="text"] {
+    width: 100%;
+    padding: 14px 16px;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    font: inherit;
+    color: var(--ink);
+    background: #000;
+  }
+  input[type="text"]::placeholder { color: #808080; }
+  input[type="text"]:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--focus);
+  }
+  button { font: inherit; cursor: pointer; }
+  .primary {
+    margin-top: 14px;
+    padding: 13px 22px;
+    border: 0;
+    border-radius: 6px;
+    background: var(--accent);
+    color: #fff;
+    font-weight: 700;
+    transition: background 0.18s ease, transform 0.18s ease;
+  }
+  .primary:hover { background: var(--accent-strong); }
+  .primary:active { transform: translateY(1px); }
+  .summary { margin: 14px 0 0; color: var(--muted); font-size: 0.95rem; }
+  .status {
+    margin: 8px 0 0;
+    color: var(--accent);
+    font-weight: 600;
+    min-height: 1.6em;
+  }
+  .layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 320px;
+    gap: 28px;
+    align-items: start;
+  }
+  @media (max-width: 900px) {
+    .layout { grid-template-columns: 1fr; }
+    .verify { position: static; }
+  }
+  .cards { display: grid; gap: 18px; }
+  .card {
+    position: relative;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 22px;
+    transition: border-color 0.2s ease, background 0.2s ease, transform 0.2s ease;
+  }
+  .card:hover {
+    border-color: var(--accent);
+    background: #181818;
+    transform: translateY(-2px);
+  }
+  .card-top { display: flex; gap: 14px; align-items: flex-start; }
+  .rank {
+    flex: 0 0 auto;
+    width: 32px;
+    height: 32px;
+    border-radius: 6px;
+    background: var(--accent);
+    color: #fff;
+    display: grid;
+    place-items: center;
+    font-size: 0.95rem;
+    font-weight: 800;
+    box-shadow: 0 4px 14px rgba(229, 9, 20, 0.35);
+  }
+  h2 { font-size: 1.2rem; line-height: 1.45; margin: 0; color: var(--ink); }
+  .section-title { margin: 0 0 14px; }
+  .source { margin: 8px 0 0; color: var(--muted); font-size: 0.95rem; }
+  .link-row { display: flex; flex-wrap: wrap; gap: 10px; margin: 16px 0 0; }
+  .link-row a, .link-row button {
+    display: inline-block;
+    padding: 9px 14px;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: #000;
+    color: var(--ink);
+    text-decoration: none;
+    font-size: 0.92rem;
+  }
+  .link-row button { cursor: pointer; }
+  .link-row a {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+    font-weight: 700;
+  }
+  .link-row a:hover { background: var(--accent-strong); border-color: var(--accent-strong); }
+  .link-row button:hover { border-color: var(--accent); background: var(--soft); }
+  .length { margin: 16px 0 0; color: var(--ink); }
+  .tags { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 0; }
+  .tag {
+    padding: 5px 10px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--soft);
+    color: #e5e5e5;
+    font-size: 0.82rem;
+  }
+  .label { color: var(--ink); font-size: 0.85rem; font-weight: 600; }
+  .memo, .why { margin: 16px 0 0; }
+  .memo { color: var(--ink); }
+  .why {
+    padding: 14px 16px;
+    background: var(--soft);
+    border-left: 3px solid var(--accent);
+    border-radius: 6px;
+    color: var(--ink);
+  }
+  .empty {
+    padding: 32px 24px;
+    border: 1px dashed var(--line);
+    border-radius: 10px;
+    background: #0d0d0d;
+    color: var(--muted);
+    text-align: center;
+  }
+  .verify {
+    position: sticky;
+    top: 24px;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 22px;
+  }
+  .verify h2 {
+    margin: 0 0 14px;
+    font-size: 1.1rem;
+  }
+  .verify h2::after {
+    content: "";
+    display: block;
+    width: 32px;
+    height: 3px;
+    margin-top: 8px;
+    background: var(--accent);
+  }
+  .verify ul { margin: 0; padding-left: 1.1em; }
+  .verify li { margin: 8px 0; font-size: 0.95rem; color: #e5e5e5; }
+  .muted { color: var(--muted); }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  @media (max-width: 600px) {
+    body { padding: 20px 14px 44px; }
+    .nav { align-items: flex-start; }
+    .nav-note { display: none; }
+    h1 { font-size: 1.6rem; }
+    .card { padding: 18px; }
+    .search { padding: 18px; }
+  }
+  .badge {
+    display: inline-block;
+    margin-left: 8px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    vertical-align: middle;
+  }
+  .badge.confirmed {
+    background: #1b3a24;
+    color: #9bf0a8;
+    border: 1px solid #2f7a45;
+  }
+  .badge.pending {
+    background: #3a2a12;
+    color: #ffcc80;
+    border: 1px solid #8a5a1f;
+  }
+  .toolbar {
+    display: flex;
+    justify-content: flex-end;
+    margin: 0 0 14px;
+  }
+  .secondary {
+    padding: 9px 14px;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: transparent;
+    color: var(--ink);
+    font-weight: 600;
+  }
+  .secondary:hover {
+    border-color: var(--accent);
+    background: var(--soft);
+  }
+  .modal {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    display: grid;
+    place-items: center;
+    padding: 20px;
+    background: rgba(0, 0, 0, 0.72);
+  }
+  .modal[hidden] { display: none; }
+  .modal-box {
+    width: min(560px, 100%);
+    max-height: 90vh;
+    overflow: auto;
+    padding: 24px;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+  }
+  .modal-box h2 {
+    margin: 0 0 8px;
+    font-size: 1.2rem;
+  }
+  .modal-box h2::after {
+    content: "";
+    display: block;
+    width: 32px;
+    height: 3px;
+    margin-top: 8px;
+    background: var(--accent);
+  }
+  .modal label {
+    margin: 14px 0 6px;
+  }
+  .modal input[type="text"], .modal textarea {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    font: inherit;
+    color: var(--ink);
+    background: #000;
+  }
+  .modal textarea {
+    min-height: 80px;
+    resize: vertical;
+  }
+  .modal input[type="text"]:focus, .modal textarea:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--focus);
+  }
+  .modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 18px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <nav class="nav" aria-label="주요">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true"></span>
+      REFERENCE
+    </div>
+    <span class="nav-note">검색어 없음: 전체 표시</span>
+  </nav>
+
+  <p class="eyebrow">Reference finder</p>
+  <h1>레퍼런스 영상 찾기</h1>
+  <p class="lead">장면 설명 한 줄을 넣으면 그 장면에 맞는 레퍼런스 카드 최대 3장을 보여 줘요. 검색어를 비우면 아카이브 6건을 모두 보여 주고, 확인 필요 자료에는 '확인 필요' 표시를 붙여요.</p>
+
+  <section class="search" aria-labelledby="search-title">
+    <h2 id="search-title">검색</h2>
+    <label for="scene">장면 설명 한 줄</label>
+    <input id="scene" type="text" placeholder="예: 비 오는 골목, 네온 반사" autocomplete="off">
+    <button id="search-btn" class="primary" type="button">검색</button>
+    <p id="summary" class="summary">검색어를 넣고 검색을 눌러요. 비우면 6건 모두 보여요.</p>
+    <p id="status" class="status" role="status" aria-live="polite"></p>
+  </section>
+
+  <div class="toolbar">
+    <button id="add-btn" class="secondary" type="button">레퍼런스 추가</button>
+  </div>
+
+  <div class="layout">
+    <section>
+      <h2 class="section-title">결과</h2>
+      <div id="cards" class="cards" aria-live="polite"></div>
+    </section>
+    <aside class="verify" aria-labelledby="verify-title">
+      <h2 id="verify-title">검증</h2>
+      <ul>
+        <li>아카이브 6건: 확인 완료 3건, 확인 필요 3건</li>
+        <li>검색어 없음: 아카이브 6건 모두 표시</li>
+        <li>검색어 있음: 일치 카드 최대 3장</li>
+        <li>미확인 카드: '확인 필요' 표시</li>
+        <li>링크: 6건 모두 열림 확인 (HTTP 200)</li>
+        <li>키워드: 저장 키워드와의 정확 일치만 사용</li>
+      </ul>
+      <p class="muted" style="font-size: 0.9rem; margin: 12px 0 0;">검색 시간은 아래 결과 요약에 표시돼요.</p>
+    </aside>
+  </div>
+
+  <div id="add-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="add-title" hidden>
+    <div class="modal-box">
+      <h2 id="add-title">레퍼런스 추가</h2>
+      <form id="add-form">
+        <label for="add-title-input">제목</label>
+        <input id="add-title-input" name="title" type="text" required>
+        <label for="add-link-input">링크</label>
+        <input id="add-link-input" name="link" type="url" required>
+        <label for="add-tags-input">저장 키워드 (세미콜론 구분)</label>
+        <input id="add-tags-input" name="tags" type="text" required placeholder="네온;비;거리">
+        <label for="add-source-input">출처/크리에이터</label>
+        <input id="add-source-input" name="source" type="text">
+        <label for="add-duration-input">길이</label>
+        <input id="add-duration-input" name="duration" type="text" placeholder="0:30">
+        <label for="add-memo-input">메모</label>
+        <textarea id="add-memo-input" name="memo" rows="3"></textarea>
+        <label for="add-why-input">왜 이 장면이 맞는지</label>
+        <textarea id="add-why-input" name="why" rows="3"></textarea>
+        <div class="modal-actions">
+          <button type="button" id="add-cancel" class="secondary">취소</button>
+          <button type="submit" class="primary">추가</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</main>
+
+<script>
+  const cards = [
+    {
+      title: "[에어비앤비] 2026 브랜딩 캠페인 광고 영상 1",
+      source: "광고로 보는 브랜드와 브랜딩",
+      link: "https://www.youtube.com/watch?v=TvIBzS0KHGY",
+      duration: "0:15",
+      tags: ["해먹", "휴식", "나무", "숲", "인물"],
+      memo: "0:06 구간부터 볼 수 있는 브랜딩 캠페인 광고 영상이에요.",
+      why_this_scene: "해먹·휴식·나무·숲·인물 키워드가 있는 브랜딩 광고 레퍼런스예요.",
+      status: "확인 완료"
+    },
+    {
+      title: "Rainy Night Walk in Shinjuku & Kabukicho, Tokyo | 4K Neon Ambience",
+      source: "Rainscape Japan",
+      link: "https://www.youtube.com/watch?v=KBiRbwhbPpo",
+      duration: "1:54:33",
+      tags: ["네온", "비", "거리", "밤", "우산", "횡단보도", "반사"],
+      memo: "0:20 구간부터 볼 수 있는 비 오는 밤 신주쿠·가부키초 골목의 4K 네온 앰비언스 영상이에요.",
+      why_this_scene: "비 오는 밤의 네온 불빛과 골목 풍경이 '비 오는 골목, 네온 반사'와 가장 잘 맞아요.",
+      status: "확인 완료"
+    },
+    {
+      title: "[4K Rain Walk] Experience the Magic of Walking in the Rain on Seoul Street, 비오는날의 혜화동 거리",
+      source: "Hello Korea",
+      link: "https://www.youtube.com/watch?v=CD6nyQkn0P4",
+      duration: "3:20:27",
+      tags: ["비", "거리", "우산", "횡단보도", "낮"],
+      memo: "0:20 구간부터 볼 수 있는 비 오는 서울 혜화동 거리의 4K 레인 워크 영상이에요.",
+      why_this_scene: "비 오는 서울 거리를 걷는 장면으로 '비 오는 골목'의 비와 거리 분위기를 채워요.",
+      status: "확인 완료"
+    },
+    {
+      title: "Osaka Night Walk in Dotonbori, Japan 🇯🇵 | 4K HDR Walking Tour",
+      source: "LADmob",
+      link: "https://www.youtube.com/watch?v=NRAlY5bUR-w",
+      duration: "52:37",
+      tags: ["네온", "간판", "밤", "도시"],
+      memo: "1:10 구간부터 볼 수 있는 일본 도톤보리 밤 산책 영상이에요.",
+      why_this_scene: "네온·간판·밤·도시 키워드가 있어 밤 거리 분위기를 찾는 레퍼런스로 볼 수 있어요.",
+      status: "확인 필요"
+    },
+    {
+      title: "[비마트] 2026 브랜딩 캠페인 광고 영상 - 라면 국물 편",
+      source: "광고로 보는 브랜드와 브랜딩",
+      link: "https://www.youtube.com/watch?v=rFexfb3aZqE",
+      duration: "0:15",
+      tags: ["찬장", "선반", "식재료", "인물", "주방"],
+      memo: "0:01 구간부터 볼 수 있는 라면 국물 브랜딩 광고 영상이에요.",
+      why_this_scene: "찬장·선반·식재료·인물·주방 키워드가 있는 브랜딩 광고 레퍼런스예요.",
+      status: "확인 필요"
+    },
+    {
+      title: "The Empowered, TUCSON | Performance 편",
+      source: "현대자동차 (hyundai korea)",
+      link: "https://www.youtube.com/watch?v=Tsbx2QJn6m8",
+      duration: "0:30",
+      tags: ["자동차", "사막", "모래먼지", "항공샷", "SF"],
+      memo: "0:08 구간부터 볼 수 있는 투손 퍼포먼스 광고 영상이에요.",
+      why_this_scene: "자동차·사막·모래먼지·항공샷·SF 키워드가 있는 퍼포먼스 광고 레퍼런스예요.",
+      status: "확인 필요"
+    }
+  ];
+
+  const input = document.getElementById("scene");
+  const button = document.getElementById("search-btn");
+  const cardsEl = document.getElementById("cards");
+  const summary = document.getElementById("summary");
+  const status = document.getElementById("status");
+
+  function tokenize(text) {
+    return text.trim().split(/[\s,]+/).filter(Boolean);
+  }
+
+  function renderCard(card, index) {
+    const article = document.createElement("article");
+    article.className = "card";
+
+    const top = document.createElement("div");
+    top.className = "card-top";
+
+    const rank = document.createElement("span");
+    rank.className = "rank";
+    rank.textContent = String(index + 1);
+
+    const head = document.createElement("div");
+    const title = document.createElement("h2");
+    title.textContent = card.title;
+    const source = document.createElement("p");
+    source.className = "source";
+    source.textContent = "출처·크리에이터: " + card.source;
+    const badge = document.createElement("span");
+    badge.className = "badge " + (card.status === "확인 완료" ? "confirmed" : "pending");
+    badge.textContent = card.status || "확인 필요";
+    source.append(badge);
+    head.append(title, source);
+    top.append(rank, head);
+    article.append(top);
+
+    const linkRow = document.createElement("div");
+    linkRow.className = "link-row";
+    const link = document.createElement("a");
+    link.href = card.link;
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    link.textContent = "링크 열기";
+    const copy = document.createElement("button");
+    copy.type = "button";
+    copy.textContent = "링크 복사";
+    copy.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(card.link);
+        copy.textContent = "복사했어요";
+      } catch (error) {
+        copy.textContent = "복사 실패";
+      }
+    });
+    linkRow.append(link, copy);
+    article.append(linkRow);
+
+    const length = document.createElement("p");
+    length.className = "length";
+    length.textContent = "길이: " + card.duration;
+    article.append(length);
+
+    const tags = document.createElement("div");
+    tags.className = "tags";
+    const tagLabel = document.createElement("span");
+    tagLabel.className = "label";
+    tagLabel.textContent = "태그: ";
+    tags.append(tagLabel);
+    card.tags.forEach((tag) => {
+      const chip = document.createElement("span");
+      chip.className = "tag";
+      chip.textContent = tag;
+      tags.append(chip);
+    });
+    article.append(tags);
+
+    const memo = document.createElement("p");
+    memo.className = "memo";
+    const memoLabel = document.createElement("span");
+    memoLabel.className = "label";
+    memoLabel.textContent = "메모: ";
+    memo.append(memoLabel, document.createTextNode(" " + card.memo));
+    article.append(memo);
+
+    const why = document.createElement("p");
+    why.className = "why";
+    const whyLabel = document.createElement("span");
+    whyLabel.className = "label";
+    whyLabel.textContent = "왜 이 장면이 맞는지: ";
+    why.append(whyLabel, document.createTextNode(" " + card.why_this_scene));
+    article.append(why);
+
+    return article;
+  }
+
+  function renderCards(list) {
+    cardsEl.replaceChildren();
+    if (list.length === 0) {
+      const empty = document.createElement("div");
+      empty.className = "empty";
+      empty.textContent = "조건에 맞는 카드가 없어요.";
+      cardsEl.append(empty);
+      return;
+    }
+    list.forEach((card, index) => cardsEl.append(renderCard(card, index)));
+  }
+
+  function search() {
+    const started = performance.now();
+    const words = tokenize(input.value);
+
+    if (words.length === 0) {
+      renderCards(cards);
+      summary.textContent = "검색어가 없어 레퍼런스 " + cards.length + "건을 모두 표시했어요.";
+      status.textContent = "검색어를 넣으면 일치하는 카드를 최대 3장까지 보여줘요.";
+      return;
+    }
+
+    const matched = cards
+      .map((card) => ({ card, hits: card.tags.filter((tag) => words.includes(tag)) }))
+      .filter((item) => item.hits.length > 0)
+      .sort((a, b) => b.hits.length - a.hits.length)
+      .slice(0, 3);
+
+    renderCards(matched.map((item) => item.card));
+
+    const elapsed = Math.round(performance.now() - started);
+    summary.textContent =
+      "검색 단어 " + words.length + "개 · 일치 카드 " + matched.length + "장 (최대 3장) · 검색 시간 " + elapsed + "ms";
+    status.textContent = matched.length === 0
+      ? "일치하는 레퍼런스가 없어요."
+      : "일치 카드를 최대 3장까지 표시했어요. '확인 필요' 카드도 표시돼요.";
+  }
+
+  button.addEventListener("click", search);
+  input.addEventListener("keydown", (event) => {
+    if (event.key === "Enter") {
+      event.preventDefault();
+      search();
+    }
+  });
+
+  const addBtn = document.getElementById("add-btn");
+  const modal = document.getElementById("add-modal");
+  const addForm = document.getElementById("add-form");
+  const addCancel = document.getElementById("add-cancel");
+
+  function openAddModal() {
+    modal.hidden = false;
+    document.getElementById("add-title-input").focus();
+  }
+
+  function closeAddModal() {
+    modal.hidden = true;
+    addForm.reset();
+  }
+
+  addBtn.addEventListener("click", openAddModal);
+  addCancel.addEventListener("click", closeAddModal);
+  modal.addEventListener("click", (event) => {
+    if (event.target === modal) closeAddModal();
+  });
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && !modal.hidden) closeAddModal();
+  });
+
+  addForm.addEventListener("submit", (event) => {
+    event.preventDefault();
+    const title = document.getElementById("add-title-input").value.trim();
+    const link = document.getElementById("add-link-input").value.trim();
+    const tags = document.getElementById("add-tags-input").value.split(";").map((tag) => tag.trim()).filter(Boolean);
+    const source = document.getElementById("add-source-input").value.trim() || "아직";
+    const duration = document.getElementById("add-duration-input").value.trim() || "아직";
+    const memo = document.getElementById("add-memo-input").value.trim() || "아직";
+    const why = document.getElementById("add-why-input").value.trim() || "아직";
+
+    if (!title || !link || tags.length === 0) {
+      status.textContent = "제목, 링크, 저장 키워드는 꼭 입력해 주세요.";
+      return;
+    }
+
+    cards.push({
+      title,
+      source,
+      link,
+      duration,
+      tags,
+      memo,
+      why_this_scene: why,
+      status: "확인 필요"
+    });
+
+    closeAddModal();
+    input.value = "";
+    search();
+    status.textContent = "레퍼런스를 추가했어요. 검색어가 비워져 전체를 보여요.";
+  });
+
+  search();
+</script>
+</body>
+</html>

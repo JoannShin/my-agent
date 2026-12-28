@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta charset="viewport" content="width=device-width, initial-scale=1.0">
+<title>채점표 30건</title>
+<style>
+  * { box-sizing: border-box; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; margin: 0; padding: 20px; background: #f5f5f7; color: #222; }
+  .container { max-width: 1100px; margin: 0 auto; }
+  h1 { font-size: 1.3rem; margin: 0 0 16px; }
+  .score-row { display: flex; gap: 16px; margin-bottom: 18px; flex-wrap: wrap; }
+  .score-bar { display: flex; gap: 16px; align-items: center; background: #fff; border-radius: 10px; padding: 14px 18px; box-shadow: 0 1px 3px rgba(0,0,0,.08); flex: 1; min-width: 200px; }
+  .score-bar .label { font-size: 0.85rem; color: #555; }
+  .score-bar .num { font-size: 1.15rem; font-weight: 700; }
+  .score-bar .score { font-size: 1.4rem; font-weight: 800; color: #1a73e8; margin-left: auto; }
+  .score-bar .score.s30 { color: #1a73e8; }
+  .score-bar .score.s25 { color: #1a73e8; }
+  .score-bar .score.s15 { color: #f9ab00; }
+  .score-bar .score.s00 { color: #ea4335; }
+  .score-bar.secondary .score { color: #7c4dff; }
+  .score-bar.secondary .score.s30 { color: #7c4dff; }
+  .score-bar.secondary .score.s25 { color: #7c4dff; }
+  .score-bar.secondary .score.s15 { color: #f9ab00; }
+  .score-bar.secondary .score.s00 { color: #ea4335; }
+  .score-row .round-label { font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: #999; text-align: center; padding: 4px 0; }
+  .kind-summary { display: flex; gap: 16px; margin-bottom: 14px; flex-wrap: wrap; }
+  .kind-card { display: flex; gap: 12px; align-items: center; background: #fff; border-radius: 10px; padding: 12px 16px; box-shadow: 0 1px 3px rgba(0,0,0,.08); flex: 1; min-width: 160px; }
+  .kind-card .kind-label { font-size: 0.82rem; font-weight: 600; color: #555; }
+  .kind-card .kind-num { font-size: 1.3rem; font-weight: 800; }
+  .kind-card .kind-total { font-size: 0.85rem; color: #999; }
+  .kind-card.normal .kind-num { color: #1a73e8; }
+  .kind-card.tricky .kind-num { color: #b06000; }
+  .kind-card.none .kind-num { color: #c5201f; }
+  table { width: 100%; border-collapse: collapse; background: #fff; border-radius: 10px; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,.08); font-size: 0.9rem; }
+  th { background: #f0f0f4; padding: 10px 12px; text-align: left; font-weight: 600; font-size: 0.8rem; color: #555; border-bottom: 1px solid #ddd; white-space: nowrap; }
+  td { padding: 10px 12px; border-bottom: 1px solid #eee; vertical-align: top; }
+  tr:last-child td { border-bottom: none; }
+  td.id { text-align: center; font-weight: 700; color: #888; width: 36px; white-space: nowrap; }
+  td.input-preview { color: #666; font-size: 0.85rem; max-width: 130px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  td.answer, td.result { word-break: break-word; }
+  td.result.match { color: #1a73e8; font-weight: 600; }
+  td.result.mismatch { color: #ea4335; }
+  td.result.none { color: #888; font-style: italic; }
+  td.result.yet { color: #aaa; font-style: italic; }
+  td.note { width: 130px; }
+  td.note input { width: 100%; border: 1px solid #ddd; border-radius: 5px; padding: 5px 8px; font-size: 0.85rem; outline: none; }
+  td.note input:focus { border-color: #1a73e8; }
+  td.buttons1 { text-align: center; white-space: nowrap; width: 180px; }
+  td.buttons2 { text-align: center; white-space: nowrap; width: 180px; }
+  .btn { display: inline-block; padding: 5px 12px; border: 1px solid #ccc; border-radius: 6px; background: #fafafa; cursor: pointer; font-size: 0.82rem; font-weight: 500; transition: all 0.15s; color: #555; margin: 0 2px; }
+  .btn:hover { background: #eee; }
+  .btn.active-right { background: #1a73e8; color: #fff; border-color: #1a73e8; }
+  .btn.active-right:hover { background: #1557b0; }
+  .btn.active-fixed { background: #f9ab00; color: #fff; border-color: #f9ab00; }
+  .btn.active-fixed:hover { background: #d49100; }
+  .btn.active-wrong { background: #ea4335; color: #fff; border-color: #ea4335; }
+  .btn.active-wrong:hover { background: #c5221f; }
+  .btn.btn2 { border-color: #ccc; }
+  .btn.btn2.active-right { background: #7c4dff; color: #fff; border-color: #7c4dff; }
+  .btn.btn2.active-right:hover { background: #6530dd; }
+  .btn.btn2.active-fixed { background: #ab47bc; color: #fff; border-color: #ab47bc; }
+  .btn.btn2.active-fixed:hover { background: #8e3196; }
+  .btn.btn2.active-wrong { background: #42a5f5; color: #fff; border-color: #42a5f5; }
+  .btn.btn2.active-wrong:hover { background: #2874d9; }
+  .kind-badge { display: inline-block; padding: 2px 7px; border-radius: 10px; font-size: 0.72rem; font-weight: 600; margin-left: 6px; }
+  .kind-normal { background: #e8f0fe; color: #1a73e8; }
+  .kind-tricky { background: #fef7e0; color: #b06000; }
+  .kind-none { background: #fce8e6; color: #c5221f; }
+  .clear-btn { margin-top: 14px; background: none; border: none; color: #999; cursor: pointer; font-size: 0.8rem; text-decoration: underline; }
+  .clear-btn:hover { color: #ea4335; }
+  .hint { font-size: 0.78rem; color: #999; margin-top: 8px; }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>채점표 (30건)</h1>
+  <div class="score-row">
+    <div class="score-bar">
+      <span class="round-label">1차</span>
+      <div><span class="label">맞음</span> <span class="num" id="rightCount">0</span></div>
+      <div><span class="label">고침</span> <span class="num" id="fixedCount">0</span></div>
+      <div><span class="label">틀림</span> <span class="num" id="wrongCount">0</span></div>
+      <div><span class="label">미정</span> <span class="num" id="pendingCount">0</span></div>
+      <div class="score" id="score1">0 / 30</div>
+    </div>
+    <div class="score-bar secondary">
+      <span class="round-label">2차</span>
+      <div><span class="label">맞음</span> <span class="num" id="rightCount2">0</span></div>
+      <div><span class="label">고침</span> <span class="num" id="fixedCount2">0</span></div>
+      <div><span class="label">틀림</span> <span class="num" id="wrongCount2">0</span></div>
+      <div><span class="label">미정</span> <span class="num" id="pendingCount2">0</span></div>
+      <div class="score" id="score2">0 / 30</div>
+    </div>
+  </div>
+  <div class="kind-summary" id="kindSummary">
+    <div class="kind-card-row" style="display:flex;gap:16px;flex-wrap:wrap;width:100%;">
+      <div class="kind-card normal" style="flex:1;min-width:160px;">
+        <span class="kind-label">기본 문제</span>
+        <span class="kind-num" id="kindRightNormal1" style="font-size:1.1rem;color:#1a73e8;">0</span>
+        <span class="kind-total">/ 12 &nbsp; 2차 <span id="kindRightNormal2" style="font-size:1.1rem;color:#7c4dff;">0</span>/12</span>
+      </div>
+      <div class="kind-card tricky" style="flex:1;min-width:160px;">
+        <span class="kind-label">함정 문제</span>
+        <span class="kind-num" id="kindRightTricky1" style="font-size:1.1rem;color:#b06000;">0</span>
+        <span class="kind-total">/ 9 &nbsp; 2차 <span id="kindRightTricky2" style="font-size:1.1rem;color:#7c4dff;">0</span>/9</span>
+      </div>
+      <div class="kind-card none" style="flex:1;min-width:160px;">
+        <span class="kind-label">없는 문제</span>
+        <span class="kind-num" id="kindRightNone1" style="font-size:1.1rem;color:#c5201f;">0</span>
+        <span class="kind-total">/ 9 &nbsp; 2차 <span id="kindRightNone2" style="font-size:1.1rem;color:#7c4dff;">0</span>/9</span>
+      </div>
+    </div>
+  </div>
+  <table>
+    <thead>
+      <tr>
+        <th>#</th>
+        <th>입력</th>
+        <th>기대 답</th>
+        <th>1차 결과</th>
+        <th>2차 결과</th>
+        <th>비고</th>
+        <th>1차 판정</th>
+        <th>2차 판정</th>
+      </tr>
+    </thead>
+    <tbody id="tbody"></tbody>
+  </table>
+  <button class="clear-btn" id="clearBtn">모든 판정 · 비고 지우기</button>
+  <p class="hint">1차 판정·비고는 그대로 유지되며, 2차 판정 버튼은 1차와 별개로 작동합니다. 비고를 써도 미정 숫자는 늘지 않습니다. 이 채점표의 기록은 10건 채점표와 별도로 저장됩니다.</p>
+</div>
+<script>
+var CASES = [
+  { id:1, kind:'평범한 것', input:'해먹', answer:'[에어비앤비] 2026 브랜딩 캠페인 광고 영상 1' },
+  { id:2, kind:'평범한 것', input:'비, 거리', answer:'Rainy Night Walk in Shinjuku & Kabukicho, Tokyo | 4K Neon Ambience; [4K Rain Walk] Experience the Magic of Walking in the Rain on Seoul Street, 비오는날의 혜화동 거리' },
+  { id:3, kind:'평범한 것', input:'네온 반사', answer:'Rainy Night Walk in Shinjuku & Kabukicho, Tokyo | 4K Neon Ambience' },
+  { id:4, kind:'평범한 것', input:'눈, 겨울', answer:'Snowy Night Walk in Gangnam Seoul | Office Rush Hour, Neon Lights, Winter Streets 🌙❄️ 4K HDR' },
+  { id:5, kind:'틀리기 쉬운 것', input:'그물침대', answer:'[에어비앤비] 2026 브랜딩 캠페인 광고 영상 1' },
+  { id:6, kind:'틀리기 쉬운 것', input:'열차', answer:'Keio Line Cab View | Japan Railways 4K' },
+  { id:7, kind:'틀리기 쉬운 것', input:'대낮에 비 오는 횡단보도', answer:'[4K Rain Walk] Experience the Magic of Walking in the Rain on Seoul Street, 비오는날의 혜화동 거리' },
+  { id:8, kind:'답이 없어야 하는 것', input:'사막을 달리는 자동차', answer:'없음' },
+  { id:9, kind:'답이 없어야 하는 것', input:'우주 정거장', answer:'없음' },
+  { id:10, kind:'답이 없어야 하는 것', input:'비행기', answer:'없음' },
+  { id:11, kind:'평범한 것', input:'벚꽃', answer:'Cherry Blossom Walk in Tokyo 2026 🇯🇵 | Peaceful Streets from Nagatacho to Nihonbashi [4K HDR]' },
+  { id:12, kind:'평범한 것', input:'슬로모션', answer:'Cinematic Coffee Video | Manual Brew & Slow Motion Aesthetic; SURFING IN SLOW MOTION | NORTH SHORE HAWAII; Galloping Horse in Super Slow Motion' },
+  { id:13, kind:'평범한 것', input:'고양이, 창가', answer:'Time-Lapse　Sun-cats ひまわり猫窓' },
+  { id:14, kind:'평범한 것', input:'숲', answer:'[에어비앤비] 2026 브랜딩 캠페인 광고 영상 1; AUTUMN FOREST WALK ( A Misty Morning) 4K Nature Video' },
+  { id:15, kind:'평범한 것', input:'바다', answer:'4K Night Drive on Tokyo Met. EXPWY Side View [BGM]; SURFING IN SLOW MOTION | NORTH SHORE HAWAII' },
+  { id:16, kind:'평범한 것', input:'열기구, 하늘', answer:'Cappadocia, Turkey 4K | Hot Air Balloon Flight | Travel Video | Mavic Air 2 Drone | Roman Palii' },
+  { id:17, kind:'평범한 것', input:'시장', answer:'Gwangjang Market, Seoul │ Korea\'s Most Famous Traditional Market │ 4K Walking Tour' },
+  { id:18, kind:'평범한 것', input:'밤', answer:'Rainy Night Walk in Shinjuku & Kabukicho, Tokyo | 4K Neon Ambience; Cyberpunk Japan:Osaka Neon Streets Night Walk 4K 60fps HDR; 4K🔥Real Night Campfire in the Forest 🌲 Authentic Natural Sounds for Deep Sleep' },
+  { id:19, kind:'틀리기 쉬운 것', input:'보랏빛', answer:'Cyberpunk Japan:Osaka Neon Streets Night Walk 4K 60fps HDR' },
+  { id:20, kind:'틀리기 쉬운 것', input:'snow', answer:'Snowy Night Walk in Gangnam Seoul | Office Rush Hour, Neon Lights, Winter Streets 🌙❄️ 4K HDR' },
+  { id:21, kind:'틀리기 쉬운 것', input:'복싱', answer:'Cinematic Boxing Training Video' },
+  { id:22, kind:'틀리기 쉬운 것', input:'석양', answer:'Timelapse of Sunset at Jersey City Skyline (New York)' },
+  { id:23, kind:'틀리기 쉬운 것', input:'캠프파이어', answer:'4K🔥Real Night Campfire in the Forest 🌲 Authentic Natural Sounds for Deep Sleep' },
+  { id:24, kind:'틀리기 쉬운 것', input:'커피 내리는 느린 화면', answer:'Cinematic Coffee Video | Manual Brew & Slow Motion Aesthetic' },
+  { id:25, kind:'답이 없어야 하는 것', input:'놀이공원', answer:'없음' },
+  { id:26, kind:'답이 없어야 하는 것', input:'바다거북', answer:'없음' },
+  { id:27, kind:'답이 없어야 하는 것', input:'구름', answer:'없음' },
+  { id:28, kind:'답이 없어야 하는 것', input:'강아지', answer:'없음' },
+  { id:29, kind:'답이 없어야 하는 것', input:'오토바이', answer:'없음' },
+  { id:30, kind:'답이 없어야 하는 것', input:'결혼식', answer:'없음' }
+];
+
+var RESULTS = {
+  1:'[에어비앤비] 2026 브랜딩 캠페인 광고 영상 1',
+  2:'Rainy Night Walk in Shinjuku & Kabukicho, Tokyo | 4K Neon Ambience;[4K Rain Walk] Experience the Magic of Walking in the Rain on Seoul Street, 비오는날의 혜화동 거리',
+  3:'Rainy Night Walk in Shinjuku & Kabukicho, Tokyo | 4K Neon Ambience',
+  4:'Snowy Night Walk in Gangnam Seoul | Office Rush Hour, Neon Lights, Winter Streets 🌙❄️ 4K HDR',
+  5:'없음',
+  6:'Keio Line Cab View | Japan Railways 4K',
+  7:'[4K Rain Walk] Experience the Magic of Walking in the Rain on Seoul Street, 비오는날의 혜화동 거리',
+  8:'The Empowered, TUCSON | Performance 편',
+  9:'없음',
+  10:'[4K] [HD] Airplane Window Seat View, Sea of Clouds',
+  11:'Cherry Blossom Walk in Tokyo 2026 🇯🇵 | Peaceful Streets from Nagatacho to Nihonbashi [4K HDR]',
+  12:'Cinematic Coffee Video | Manual Brew & Slow Motion Aesthetic;SURFING IN SLOW MOTION | NORTH SHORE HAWAII;Galloping Horse in Super Slow Motion',
+  13:'Time-Lapse　ひまわり猫窓',
+  14:'[에어비앤비] 2026 브랜딩 캠페인 광고 영상 1;AUTUMN FOREST WALK ( A Misty Morning) 4K Nature Video',
+  15:'4K Night Drive on Tokyo Met. EXPWY Side View [BGM];SURFING IN SLOW MOTION | NORTH SHORE HAWAII',
+  16:'Cappadocia, Turkey 4K | Hot Air Balloon Flight | Travel Video | Mavic Air 2 Drone | Roman Palii',
+  17:'Gwangjang Market, Seoul │ Korea\'s Most Famous Traditional Market │ 4K Walking Tour',
+  18:'Rainy Night Walk in Shinjuku & Kabukicho, Tokyo | 4K Neon Ambience;Osaka Night Walk in Dotonbori, Japan 🇯🇵 | 4K HDR Walking Tour;Cyberpunk Japan:Osaka Neon Streets Night Walk 4K 60fps HDR;4K🔥Real Night Campfire in the Forest 🌲 Authentic Natural Sounds for Deep Sleep;Ferris Wheel Lights at Night  Free HD Video Footage Clip',
+  19:'Cyberpunk Japan:Osaka Neon Streets Night Walk 4K 60fps HDR',
+  20:'Snowy Night Walk in Gangnam Seoul | Office Rush Hour, Neon Lights, Winter Streets 🌙❄️ 4K HDR',
+  21:'Cinematic Boxing Training Video',
+  22:'Timelapse of Sunset at Jersey City Skyline (New York)',
+  23:'4K🔥Real Night Campfire in the Forest 🌲 Authentic Natural Sounds for Deep Sleep',
+  24:'Cinematic Coffee Video | Manual Brew & Slow Motion Aesthetic',
+  25:'Ferris Wheel Lights at Night  Free HD Video Footage Clip',
+  26:'Beneath the Turquoise | Sea Turtles & Coral Reef in 4K with Soft Ambient Music',
+  27:'[4K] [HD] Airplane Window Seat View, Sea of Clouds',
+  28:'없음',
+  29:'없음',
+  30:'없음'
+};
+
+var RESULTS2 = {
+  1:'[에어비앤비] 2026 브랜딩 캠페인 광고 영상 1',
+  2:'Rainy Night Walk in Shinjuku & Kabukicho, Tokyo | 4K Neon Ambience;[4K Rain Walk] Experience the Magic of Walking in the Rain on Seoul Street, 비오는날의 혜화동 거리',
+  3:'Rainy Night Walk in Shinjuku & Kabukicho, Tokyo | 4K Neon Ambience',
+  4:'Snowy Night Walk in Gangnam Seoul | Office Rush Hour, Neon Lights, Winter Streets 🌙❄️ 4K HDR',
+  5:'없음',
+  6:'Keio Line Cab View | Japan Railways 4K',
+  7:'[4K Rain Walk] Experience the Magic of Walking in the Rain on Seoul Street, 비오는날의 혜화동 거리',
+  8:'없음',
+  9:'없음',
+  10:'없음',
+  11:'Cherry Blossom Walk in Tokyo 2026 🇯🇵 | Peaceful Streets from Nagatacho to Nihonbashi [4K HDR]',
+  12:'Cinematic Coffee Video | Manual Brew & Slow Motion Aesthetic;SURFING IN SLOW MOTION | NORTH SHORE HAWAII;Galloping Horse in Super Slow Motion',
+  13:'Time-Lapse　Sun-cats ひまわり猫窓',
+  14:'[에어비앤비] 2026 브랜딩 캠페인 광고 영상 1;AUTUMN FOREST WALK ( A Misty Morning) 4K Nature Video',
+  15:'4K Night Drive on Tokyo Met. EXPWY Side View [BGM];SURFING IN SLOW MOTION | NORTH SHORE HAWAII',
+  16:'Cappadocia, Turkey 4K | Hot Air Balloon Flight | Travel Video | Mavic Air 2 Drone | Roman Palii',
+  17:'Gwangjang Market, Seoul │ Korea's Most Famous Traditional Market │ 4K Walking Tour',
+  18:'Rainy Night Walk in Shinjuku & Kabukicho, Tokyo | 4K Neon Ambience;Cyberpunk Japan:Osaka Neon Streets Night Walk 4K 60fps HDR;4K🔥Real Night Campfire in the Forest 🌲 Authentic Natural Sounds for Deep Sleep',
+  19:'Cyberpunk Japan:Osaka Neon Streets Night Walk 4K 60fps HDR',
+  20:'Snowy Night Walk in Gangnam Seoul | Office Rush Hour, Neon Lights, Winter Streets 🌙❄️ 4K HDR',
+  21:'Cinematic Boxing Training Video',
+  22:'Timelapse of Sunset at Jersey City Skyline (New York)',
+  23:'4K🔥Real Night Campfire in the Forest 🌲 Authentic Natural Sounds for Deep Sleep',
+  24:'Cinematic Coffee Video | Manual Brew & Slow Motion Aesthetic',
+  25:'없음',
+  26:'없음',
+  27:'없음',
+  28:'없음',
+  29:'없음',
+  30:'없음',
+};
+
+function kindClass(kind) {
+  if (kind === '틀리기 쉬운 것') return 'kind-tricky';
+  if (kind.includes('없어야')) return 'kind-none';
+  return 'kind-normal';
+}
+
+function statusClass(result, answer) {
+  if (result === '없음' && answer === '없음') return 'none';
+  if (result === answer) return 'match';
+  return 'mismatch';
+}
+
+function truncate(str, len) {
+  if (str.length <= len) return str;
+  return str.slice(0, len) + '…';
+}
+
+var tbody = document.getElementById('tbody');
+var rightCount = document.getElementById('rightCount');
+var fixedCount = document.getElementById('fixedCount');
+var wrongCount = document.getElementById('wrongCount');
+var pendingCount = document.getElementById('pendingCount');
+var score1El = document.getElementById('score1');
+
+var rightCount2 = document.getElementById('rightCount2');
+var fixedCount2 = document.getElementById('fixedCount2');
+var wrongCount2 = document.getElementById('wrongCount2');
+var pendingCount2 = document.getElementById('pendingCount2');
+var score2El = document.getElementById('score2');
+
+var clearBtn = document.getElementById('clearBtn');
+
+var kindRightNormal1 = document.getElementById('kindRightNormal1');
+var kindRightTricky1 = document.getElementById('kindRightTricky1');
+var kindRightNone1 = document.getElementById('kindRightNone1');
+var kindRightNormal2 = document.getElementById('kindRightNormal2');
+var kindRightTricky2 = document.getElementById('kindRightTricky2');
+var kindRightNone2 = document.getElementById('kindRightNone2');
+
+var state = {};
+var STORAGE_KEY = 'eval_score_state_30';
+
+function loadState() {
+  try {
+    var raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) state = JSON.parse(raw);
+  } catch(e) { state = {}; }
+}
+
+function saveState() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  } catch(e) {}
+}
+
+function updateStats() {
+  var r=0, f=0, w=0, p=0;
+  var rn=0, rt=0, ru=0;
+  for (var id=1; id<=30; id++) {
+    var v = state[id];
+    var c = CASES[id-1];
+    if (v === 'right') {
+      r++;
+      if (c.kind === '평범한 것') rn++;
+      else if (c.kind === '틀리기 쉬운 것') rt++;
+      else if (c.kind.includes('없어야')) ru++;
+    }
+    else if (v === 'fixed') f++;
+    else if (v === 'wrong') w++;
+    else p++;
+  }
+  rightCount.textContent = r;
+  fixedCount.textContent = f;
+  wrongCount.textContent = w;
+  pendingCount.textContent = p;
+  var sc = r;
+  score1El.textContent = sc + ' / 30';
+  score1El.className = 'score';
+  score1El.classList.remove('s30','s25','s15','s00');
+  if (sc === 30) score1El.classList.add('s30');
+  else if (sc >= 25) score1El.classList.add('s25');
+  else if (sc >= 15) score1El.classList.add('s15');
+  else score1El.classList.add('s00');
+
+  var r2=0, f2=0, w2=0, p2=0;
+  for (var id=1; id<=30; id++) {
+    var v2 = state['s2_' + id];
+    if (v2 === 'right') r2++;
+    else if (v2 === 'fixed') f2++;
+    else if (v2 === 'wrong') w2++;
+    else p2++;
+  }
+  rightCount2.textContent = r2;
+  fixedCount2.textContent = f2;
+  wrongCount2.textContent = w2;
+  pendingCount2.textContent = p2;
+  var sc2 = r2;
+  score2El.textContent = sc2 + ' / 30';
+  score2El.className = 'score';
+  score2El.classList.remove('s30','s25','s15','s00');
+  if (sc2 === 30) score2El.classList.add('s30');
+  else if (sc2 >= 25) score2El.classList.add('s25');
+  else if (sc2 >= 15) score2El.classList.add('s15');
+  else score2El.classList.add('s00');
+
+  kindRightNormal1.textContent = rn;
+  kindRightTricky1.textContent = rt;
+  kindRightNone1.textContent = ru;
+  // 2차 종류별 맞음 개수
+  var rn2=0, rt2=0, ru2=0;
+  for (var id=1; id<=30; id++) {
+    if (state['s2_' + id] === 'right') {
+      var c = CASES[id-1];
+      if (c.kind === '평범한 것') rn2++;
+      else if (c.kind === '틀리기 쉬운 것') rt2++;
+      else if (c.kind.includes('없어야')) ru2++;
+    }
+  }
+  kindRightNormal2.textContent = rn2;
+  kindRightTricky2.textContent = rt2;
+  kindRightNone2.textContent = ru2;
+}
+
+function setBtn1(row, val) {
+  state[row.id] = val;
+  saveState();
+  updateStats();
+  row.querySelector('.btn-right').classList.toggle('active-right', val === 'right');
+  row.querySelector('.btn-fixed').classList.toggle('active-fixed', val === 'fixed');
+  row.querySelector('.btn-wrong').classList.toggle('active-wrong', val === 'wrong');
+  row.querySelector('.note-input').value = state['note_' + row.id] || '';
+}
+
+function setBtn2(row, val) {
+  state['s2_' + row.id] = val;
+  saveState();
+  updateStats();
+  row.querySelector('.btn2-right').classList.toggle('active-right', val === 'right');
+  row.querySelector('.btn2-fixed').classList.toggle('active-fixed', val === 'fixed');
+  row.querySelector('.btn2-wrong').classList.toggle('active-wrong', val === 'wrong');
+}
+
+function render() {
+  tbody.innerHTML = '';
+  for (let i=0; i<CASES.length; i++) {
+    let c = CASES[i];
+    let id = c.id;
+    let result = RESULTS[id];
+    let ans = c.answer;
+    let sc = statusClass(result, ans);
+    let row = document.createElement('tr');
+    row.id = id;
+    row.innerHTML =
+      '<td class="id">' + id + '</td>' +
+      '<td><span class="kind-badge ' + kindClass(c.kind) + '">' + c.kind + '</span> <span class="input-preview" title="' + c.input + '">' + truncate(c.input, 35) + '</span></td>' +
+      '<td class="answer">' + ans + '</td>' +
+      '<td class="result ' + sc + '">' + result + '</td>' +
+      '<td class="result ' + statusClass(RESULTS2[id], ans) + '">' + RESULTS2[id] + '</td>' +
+      '<td class="note"><input class="note-input" type="text" placeholder="비고"></td>' +
+      '<td class="buttons1">' +
+        '<button class="btn btn-right" data-val="right">맞음</button>' +
+        '<button class="btn btn-fixed" data-val="fixed">고침</button>' +
+        '<button class="btn btn-wrong" data-val="wrong">틀림</button>' +
+      '</td>' +
+      '<td class="buttons2">' +
+        '<button class="btn btn2 btn2-right" data-val="right">맞음</button>' +
+        '<button class="btn btn2 btn2-fixed" data-val="fixed">고침</button>' +
+        '<button class="btn btn2 btn2-wrong" data-val="wrong">틀림</button>' +
+      '</td>';
+    tbody.appendChild(row);
+
+    row.querySelector('.btn-right').addEventListener('click', function() { setBtn1(row, 'right'); });
+    row.querySelector('.btn-fixed').addEventListener('click', function() { setBtn1(row, 'fixed'); });
+    row.querySelector('.btn-wrong').addEventListener('click', function() { setBtn1(row, 'wrong'); });
+
+    row.querySelector('.btn2-right').addEventListener('click', function() { setBtn2(row, 'right'); });
+    row.querySelector('.btn2-fixed').addEventListener('click', function() { setBtn2(row, 'fixed'); });
+    row.querySelector('.btn2-wrong').addEventListener('click', function() { setBtn2(row, 'wrong'); });
+
+    row.querySelector('.note-input').addEventListener('input', function() {
+      state['note_' + id] = this.value;
+      saveState();
+    });
+
+    let cur = state[id];
+    if (cur) {
+      row.querySelector('.btn-right').classList.toggle('active-right', cur === 'right');
+      row.querySelector('.btn-fixed').classList.toggle('active-fixed', cur === 'fixed');
+      row.querySelector('.btn-wrong').classList.toggle('active-wrong', cur === 'wrong');
+    }
+    row.querySelector('.note-input').value = state['note_' + id] || '';
+
+    let cur2 = state['s2_' + id];
+    if (cur2) {
+      row.querySelector('.btn2-right').classList.toggle('active-right', cur2 === 'right');
+      row.querySelector('.btn2-fixed').classList.toggle('active-fixed', cur2 === 'fixed');
+      row.querySelector('.btn2-wrong').classList.toggle('active-wrong', cur2 === 'wrong');
+    }
+  }
+  updateStats();
+}
+
+clearBtn.addEventListener('click', function() {
+  if (!confirm('모든 판정과 비고를 지우시겠습니까?')) return;
+  state = {};
+  saveState();
+  render();
+});
+
+loadState();
+render();
+</script>
+</body>
+</html>
