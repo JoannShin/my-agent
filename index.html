@@ -561,6 +561,9 @@
       <button type="button" role="tab" id="tab-5" aria-controls="panel-5" aria-selected="false" class="tab">
         <span class="tab-num" aria-hidden="true">5</span>결과물 링크
       </button>
+      <button type="button" role="tab" id="tab-6" aria-controls="panel-6" aria-selected="false" class="tab">
+        <span class="tab-num" aria-hidden="true">6</span>일주일 회고
+      </button>
     </nav>
 
     <!-- 패널 -->
@@ -686,9 +689,9 @@
                 <td class="score"><span class="status done">완료</span></td>
               </tr>
               <tr>
-                <th scope="row">Day 6 · 발표</th>
-                <td>발표와 다음 단계 정리</td>
-                <td class="score"><span class="status planned">예정</span></td>
+                <th scope="row">Day 6 · 회고 완료 · 발표는 다음 주</th>
+                <td>회고 정리와 다음 주 발표 준비</td>
+                <td class="score"><span class="status done">완료</span></td>
               </tr>
             </tbody>
           </table>
@@ -744,6 +747,27 @@
           <a href="https://joannshin.github.io/my-agent/">공개 주소 — https://joannshin.github.io/my-agent/</a>
           <a href="https://joannshin.github.io/my-agent/app/">결과 화면 — https://joannshin.github.io/my-agent/app/</a>
         </div>
+      </section>
+
+      <!-- 6 · 일주일 회고 -->
+      <section class="panel-item" id="panel-6" role="tabpanel" aria-labelledby="tab-6" tabindex="0" hidden>
+        <span class="accent-line" aria-hidden="true"></span>
+        <h2><span class="num">6</span>일주일 회고</h2>
+
+        <h3>처음 계획과 결과의 차이</h3>
+        <p>검색 결과가 전부 맞는 걸 목표로 했는데, 30건으로 시험해 보니 1차 23건, 2차 21건이 맞았다.</p>
+        <p>썸네일이 함께 뜨는 기능, 키워드로 검색하면 그 장면이 나오는 초수까지 찾아 주는 기능도 넣고 싶었지만 기간 안에 하지 못했다. 그래서 중간에 계획을 수정해, 장면에 맞는 영상을 찾아 주는 것에 집중했다.</p>
+
+        <h3>남은 한계</h3>
+        <p>확인이 끝나지 않은 영상을 빼라는 규칙을 AI가 자주 놓친다.</p>
+        <p>아직은 내가 지정한 키워드로만 검색할 수 있다. 그래서 영상을 넣을 때마다 하나씩 라벨링을 해야 하고, 입력 허들을 낮추는 데 한계가 있다. 찾는 시간을 줄여도 넣는 데 손이 많이 가면 계속 쓰기 어렵다.</p>
+
+        <h3>2주차에 가져갈 것</h3>
+        <ol>
+          <li><strong>시간부터 재기:</strong> 영상 10개로 라벨링하는 시간과 검색하는 시간을 재서, 실제로 시간이 얼마나 줄어드는지 계산한다.</li>
+          <li><strong>입력 허들 낮추기:</strong> AI가 영상 제목과 설명을 보고 키워드 초안을 쓰고, 나는 고치기만 한다. 직접 적을 때와 걸리는 시간을 비교한다.</li>
+          <li><strong>규칙 다시 시험하기:</strong> 확인이 끝나지 않은 영상을 먼저 빼고 검색하게 바꾼 뒤, 같은 30건으로 다시 채점한다.</li>
+        </ol>
       </section>
 
     </div>
